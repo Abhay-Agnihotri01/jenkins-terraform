@@ -10,6 +10,7 @@ pipeline{
         stage('Terraform Pipeline'){
             steps{
                 sh '''
+                aws sts get-caller-identity
                 terraform init
                 terraform plan 
                 terraform apply -auto-approve
