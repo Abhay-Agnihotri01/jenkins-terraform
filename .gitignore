@@ -2,5 +2,5 @@
 .terraform/
 *.tfvars
 *.log
-*.tfstate
-*.tfstate.*
+# *.tfstate
+# *.tfstate.*
