@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'DOCKER_IMAGE', defaultValue: 'docker.io/abhayagnihotri/jenkins-terraform-sample', description: 'Docker image name')
+        string(name: 'DOCKER_IMAGE', defaultValue: 'docker.io/abhayagnihotri786/jenkins-terraform-sample', description: 'Docker image name')
         string(name: 'IMAGE_TAG', defaultValue: 'latest', description: 'Docker image tag')
         booleanParam(name: 'PUSH_IMAGE', defaultValue: false, description: 'Push the Docker image to Docker Hub')
         booleanParam(name: 'DEPLOY_INFRA', defaultValue: false, description: 'Apply Terraform changes')
