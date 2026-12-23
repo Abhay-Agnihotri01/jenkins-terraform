@@ -57,13 +57,13 @@ pipeline {
 
         stage('Kubernetes Deploy') {
             steps {
-                {
+               
                     sh '''
                         kubectl create pod --image="${DOCKER_IMAGE}:${IMAGE_TAG}" -n "${K8S_NAMESPACE}"
                         kubectl get pods -n "${K8S_NAMESPACE}"
                     '''
                 }
-            }
+            
         }
 
         stage('Terraform Format') {
