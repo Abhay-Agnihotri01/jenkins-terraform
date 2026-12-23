@@ -56,21 +56,11 @@ pipeline {
         }
 
         stage('Kubernetes Deploy') {
-            when {
-                expression { return params.PUSH_IMAGE && params.DEPLOY_K8S }
-            }
             steps {
-                withCredentials([file(
-                    credentialsId: 'kubeconfig',
-                    variable: 'KUBECONFIG'
-                )]) {
+                {
                     sh '''
-                        kubectl apply -n "${K8S_NAMESPACE}" -f k8s/deployment.yaml
-                        kubectl set image deployment/jenkins-terraform-sample \
-                          nginx="${DOCKER_IMAGE}:${IMAGE_TAG}" \
-                          -n "${K8S_NAMESPACE}"
-                        kubectl rollout status deployment/jenkins-terraform-sample \
-                          -n "${K8S_NAMESPACE}" --timeout=3m
+                        kubectl create pod --image="${DOCKER_IMAGE}:${IMAGE_TAG}" -n "${K8S_NAMESPACE}"
+                        kubectl get pods -n "${K8S_NAMESPACE}"
                     '''
                 }
             }
