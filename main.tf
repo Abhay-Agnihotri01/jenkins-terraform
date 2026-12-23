@@ -91,7 +91,7 @@ resource "aws_instance" "abhay-devops-session-3-bucket" {
   key_name                    = aws_key_pair.windows.key_name
   associate_public_ip_address = true
   vpc_security_group_ids      = [aws_security_group.windows_rdp.id]
-  iam_instance_profile   = aws_iam_instance_profile.Abhay-Iam-Instance-Profile.name
+  iam_instance_profile        = aws_iam_instance_profile.Abhay-Iam-Instance-Profile.name
 
 
   tags = {

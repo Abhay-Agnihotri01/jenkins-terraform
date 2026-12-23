@@ -1,0 +1,6 @@
+.git
+.terraform
+*.tfstate
+*.tfstate.*
+*.pem
+*.log

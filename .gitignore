@@ -2,5 +2,6 @@
 .terraform/
 *.tfvars
 *.log
-# *.tfstate
-# *.tfstate.*
+*.tfstate
+*.tfstate.*
+*.pem
