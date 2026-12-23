@@ -6,6 +6,8 @@ pipeline {
         string(name: 'IMAGE_TAG', defaultValue: 'latest', description: 'Docker image tag')
         booleanParam(name: 'PUSH_IMAGE', defaultValue: false, description: 'Push the Docker image to Docker Hub')
         booleanParam(name: 'DEPLOY_INFRA', defaultValue: false, description: 'Apply Terraform changes')
+        booleanParam(name: 'DEPLOY_K8S', defaultValue: false, description: 'Deploy the Docker image to Kubernetes')
+        string(name: 'K8S_NAMESPACE', defaultValue: 'jenkins-apps', description: 'Kubernetes namespace')
     }
 
     environment {
@@ -14,6 +16,7 @@ pipeline {
         AWS_SECRET_ACCESS_KEY = credentials('user-1-secret-key-aws')
         DOCKER_IMAGE = "${params.DOCKER_IMAGE}"
         IMAGE_TAG = "${params.IMAGE_TAG}"
+        K8S_NAMESPACE = "${params.K8S_NAMESPACE}"
     }
 
     options {
@@ -47,6 +50,28 @@ pipeline {
                         echo "$DOCKER_PASSWORD" | docker login docker.io -u "$DOCKER_USERNAME" --password-stdin
                         docker push "${DOCKER_IMAGE}:${IMAGE_TAG}"
                         docker push "${DOCKER_IMAGE}:build-${BUILD_NUMBER}"
+                    '''
+                }
+            }
+        }
+
+        stage('Kubernetes Deploy') {
+            when {
+                expression { return params.PUSH_IMAGE && params.DEPLOY_K8S }
+            }
+            steps {
+                withCredentials([file(
+                    credentialsId: 'kubeconfig',
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh '''
+                        kubectl create namespace "${K8S_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
+                        kubectl apply -n "${K8S_NAMESPACE}" -f k8s/deployment.yaml
+                        kubectl set image deployment/jenkins-terraform-sample \
+                          nginx="${DOCKER_IMAGE}:${IMAGE_TAG}" \
+                          -n "${K8S_NAMESPACE}"
+                        kubectl rollout status deployment/jenkins-terraform-sample \
+                          -n "${K8S_NAMESPACE}" --timeout=3m
                     '''
                 }
             }
