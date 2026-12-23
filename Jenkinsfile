@@ -7,7 +7,7 @@ pipeline {
         booleanParam(name: 'PUSH_IMAGE', defaultValue: false, description: 'Push the Docker image to Docker Hub')
         booleanParam(name: 'DEPLOY_INFRA', defaultValue: false, description: 'Apply Terraform changes')
         booleanParam(name: 'DEPLOY_K8S', defaultValue: false, description: 'Deploy the Docker image to Kubernetes')
-        string(name: 'K8S_NAMESPACE', defaultValue: 'jenkins-apps', description: 'Kubernetes namespace')
+        string(name: 'K8S_NAMESPACE', defaultValue: 'user1', description: 'Kubernetes namespace')
     }
 
     environment {
@@ -65,7 +65,6 @@ pipeline {
                     variable: 'KUBECONFIG'
                 )]) {
                     sh '''
-                        kubectl create namespace "${K8S_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
                         kubectl apply -n "${K8S_NAMESPACE}" -f k8s/deployment.yaml
                         kubectl set image deployment/jenkins-terraform-sample \
                           nginx="${DOCKER_IMAGE}:${IMAGE_TAG}" \
